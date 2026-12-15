@@ -25,6 +25,12 @@ Audit performed after the Supabase project reached `ACTIVE_HEALTHY`.
 - All tables reported zero rows at the time of inspection.
 - No public-schema triggers were returned by the trigger inspection.
 
+## Security hardening applied
+
+- Initial privilege inspection found broad table privileges granted to the `anon` role, despite owner policies being scoped to `authenticated`.
+- Applied migration `revoke_anon_access_from_nexus_data`: revoked all table privileges on the 11 NEXUS tables and all privileges on `nexus_audit_events_id_seq` from `anon`.
+- Verified afterward that `anon` has no SELECT or INSERT privilege on any NEXUS table, while `authenticated` retains SELECT and INSERT privileges subject to owner-scoped RLS policies.
+
 ## Safety notes
 
 - No migrations or data writes were performed during this audit.
