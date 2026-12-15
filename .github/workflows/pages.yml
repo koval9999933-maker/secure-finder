@@ -1,5 +1,9 @@
 name: Deploy NEXUS Control Center
 on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/control-center/**"
   workflow_dispatch:
 permissions:
   contents: read
