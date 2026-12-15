@@ -4,21 +4,24 @@
 - [x] Project name and operating principles documented.
 - [x] Agent roles and module boundaries documented.
 - [x] Approval and security baseline documented.
-- [ ] Verify Supabase project is healthy.
-- [ ] Inspect existing database schema before any migration.
+- [x] Supabase project restored and verified healthy.
+- [x] Existing database schema inspected; see [database audit](database-audit.md).
+- [ ] Verify backup availability and restore procedure.
+- [ ] Test RLS using separate test accounts.
 
 ## Stage 1 — Reliable core
-- [ ] Create reviewed database migrations.
-- [ ] Implement task and agent state model.
-- [ ] Implement audit events and owner approval records.
+- [ ] Review existing schema definitions and add only missing pieces.
+- [ ] Implement task and agent state model in the application runtime.
+- [ ] Implement approval workflow and append-only audit usage.
 - [ ] Add budget accounting and hard-stop behavior.
 - [ ] Add health checks and backup procedure.
 
 ## Stage 2 — Model connectivity
-- [ ] Select local model runtime after inspecting the owner's computer.
+- [ ] Inspect the owner's computer and available hardware.
+- [ ] Select a compatible local model runtime.
 - [ ] Add a model adapter interface.
 - [ ] Connect one local model and verify inference.
-- [ ] Add optional cloud routing only after cost and privacy review.
+- [ ] Consider cloud routing only after cost and privacy review.
 
 ## Stage 3 — Controlled agents
 - [ ] Implement COMMANDER, RESEARCHER, DEVELOPER, BUSINESS, and AUDITOR.
