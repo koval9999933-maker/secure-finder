@@ -6,18 +6,18 @@
 - [x] Approval and security baseline documented.
 - [x] Supabase project restored and verified healthy.
 - [x] Existing database schema inspected; see [database audit](database-audit.md).
-- [ ] Verify backup availability and restore procedure.
+- [ ] Verify backup availability and restore procedure in Supabase Dashboard (manual owner check required).
 - [ ] Test RLS using separate test accounts.
 
 ## Stage 1 — Reliable core
 - [ ] Review existing schema definitions and add only missing pieces.
-- [ ] Implement task and agent state model in the application runtime.
-- [ ] Implement approval workflow and append-only audit usage.
-- [ ] Add budget accounting and hard-stop behavior.
+- [x] Deploy authenticated Edge API routes for owner bootstrap, overview, tasks, approvals, memory, and emergency stop (execution remains disabled).
+- [x] Add approval decision recording and audit event writes through owner-authenticated API.
+- [x] Keep default monthly budget at $0 and paid usage disabled; implement emergency-stop endpoint that only enables the stop.
 - [ ] Add health checks and backup procedure.
 
 ## Stage 2 — Model connectivity
-- [ ] Inspect the owner's computer and available hardware.
+- [ ] Inspect the owner's computer and available hardware (requires owner at computer).
 - [ ] Select a compatible local model runtime.
 - [ ] Add a model adapter interface.
 - [ ] Connect one local model and verify inference.

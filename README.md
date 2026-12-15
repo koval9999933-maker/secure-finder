@@ -2,7 +2,7 @@
 
 A modular, owner-controlled AI-agent platform for research, software delivery, knowledge management, and carefully gated business workflows.
 
-> **Honest status:** the project foundation is documented in this repository and an initial Supabase schema is present and structurally inspected. The application runtime, model connection, working agents, and revenue workflows are not yet operational.
+> **Honest status:** the project foundation is documented in this repository and an initial Supabase schema is present and structurally inspected. The authenticated Supabase Edge API and responsive owner console source are implemented. The console is not yet published because GitHub Pages must first be enabled in repository settings. Local model connection, agent execution, and revenue workflows are not yet operational.
 
 ## Principles
 
