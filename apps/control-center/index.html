@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426"><title>NEXUS EVOLUTION AI — Control Center</title>
+<style>
+:root{color-scheme:dark;--bg:#071321;--panel:#101f32;--panel2:#142740;--line:#263d57;--text:#edf5ff;--muted:#91a6bd;--blue:#69b9ff;--gold:#e7bd69;--green:#55d6a2;--red:#ff7c87}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#17365b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#2187d7,#4aa8ee);color:#041426;font-weight:750}button.secondary{background:#1b3048;color:var(--text);border:1px solid var(--line)}button.danger{background:#4b2630;color:#ffdce0;border:1px solid #80414c}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#6bc4ff,#dcb66b);display:grid;place-items:center;color:#06172a;font-weight:950;font-size:20px}.brand h1{font-size:17px;margin:0;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.14em}
+.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;color:var(--muted);font-size:12px}.pill.ok{color:var(--green);border-color:#2d725d}.pill.warn{color:var(--gold);border-color:#806b42}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(155deg,rgba(20,39,64,.96),rgba(12,27,45,.98));border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.hero{display:flex;justify-content:space-between;align-items:center;gap:16px}.hero h2{font-size:24px;margin:0 0 4px}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}.stat{background:#0b1a2c;border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{font-size:24px;display:block}.stat small{color:var(--muted)}
+h3{font-size:15px;margin:0 0 12px;letter-spacing:.02em}.list{display:grid;gap:9px}.item{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0b1a2b}.item strong{display:block}.item small{color:var(--muted)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}
+input,textarea{width:100%;background:#081728;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:11px 12px;outline:none}input:focus,textarea:focus{border-color:var(--blue)}textarea{min-height:90px;resize:vertical}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}
+.auth{max-width:480px;margin:9vh auto}.auth h2{margin-top:0}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#0b1a2b;border:1px solid var(--line);color:var(--muted)}.tab.active{border-color:var(--blue);color:var(--text);background:#173452}
+.hidden{display:none!important}.note{padding:11px 13px;border-radius:12px;background:#152d48;border:1px solid #315575;color:#c8e4ff;font-size:13px}.status{font-size:12px;color:var(--muted);min-height:20px}.dangerText{color:var(--red)}.gold{color:var(--gold)}.foot{color:var(--muted);font-size:11px;text-align:center;padding:24px}
+@media(max-width:760px){.wrap{padding:14px}.span8,.span6,.span4{grid-column:span 12}.stats{grid-template-columns:repeat(2,1fr)}.hero{align-items:flex-start;flex-direction:column}.top{align-items:flex-start}.brand h1{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="mark">N</div><div><h1>NEXUS EVOLUTION AI</h1><small>OWNER CONTROL CENTER</small></div></div><div class="row"><span id="connection" class="pill warn">Не подключено</span><button id="logout" class="secondary hidden">Выйти</button></div></header>
+<section id="auth" class="card auth">
+<h2>Подключение NEXUS</h2><p class="muted">Укажи публичный URL проекта Supabase и publishable key. Секретный service_role key сюда вводить нельзя.</p>
+<div class="field"><label>Supabase Project URL</label><input id="projectUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+<div class="field"><label>Publishable key (или legacy anon key)</label><input id="publicKey" placeholder="sb_publishable_..."></div>
+<div class="row"><button id="saveConfig">Подключить проект</button><button id="forgetConfig" class="secondary">Очистить</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<div class="tabs"><button class="tab active" data-mode="login">Вход</button><button class="tab" data-mode="signup">Регистрация</button></div>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="email"></div>
+<div class="field"><label>Пароль</label><input id="password" type="password" autocomplete="current-password"></div>
+<button id="authAction" class="wide">Войти</button><p id="authStatus" class="status"></p>
+</section>
+
+<main id="app" class="hidden">
+<div class="tabs" id="nav">
+<button class="tab active" data-view="overview">Обзор</button><button class="tab" data-view="agents">Агенты</button><button class="tab" data-view="tasks">Задачи</button><button class="tab" data-view="approvals">Одобрения</button><button class="tab" data-view="memory">Память</button><button class="tab" data-view="security">Безопасность</button>
+</div>
+<div id="view-overview" class="view grid">
+<section class="card span12"><div class="hero"><div><h2>Центр управления</h2><div class="muted">Контроль состояния, задач и разрешений системы.</div></div><span class="pill warn">Режим: только с одобрением</span></div>
+<div class="stats"><div class="stat"><b id="statAgents">0</b><small>Агентов</small></div><div class="stat"><b id="statTasks">0</b><small>Задач</small></div><div class="stat"><b id="statApprovals">0</b><small>Ожидают решения</small></div><div class="stat"><b id="statMemory">0</b><small>Записей памяти</small></div></div></section>
+<section class="card span8"><h3>Состояние ядра</h3><div id="runtime" class="note">Загрузка…</div></section>
+<section class="card span4"><h3>Защитный режим</h3><p class="muted">Аварийная остановка включена. Отключение заблокировано до проверки локальной модели и полного контура разрешений.</p><button id="refresh" class="secondary">Обновить данные</button></section>
+<section class="card span6"><h3>Последние задачи</h3><div id="recentTasks" class="list"></div></section><section class="card span6"><h3>Журнал событий</h3><div id="events" class="list"></div></section>
+</div>
+<div id="view-agents" class="view hidden grid"><section class="card span12"><h3>Команда агентов</h3><p class="muted">Роли заведены в системе. Они пока не исполняют задачи: модель не подключена.</p><div id="agents" class="list"></div></section></div>
+<div id="view-tasks" class="view hidden grid"><section class="card span4"><h3>Новая задача</h3><div class="field"><label>Название</label><input id="taskTitle" maxlength="180" placeholder="Например: исследовать рынок"></div><div class="field"><label>Описание</label><textarea id="taskDescription" maxlength="5000" placeholder="Что требуется сделать?"></textarea></div><div class="field"><label>Уровень риска</label><select id="taskRisk"><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option><option value="critical">Критический</option></select></div><button id="createTask">Сохранить задачу</button><p class="status" id="taskStatus"></p></section><section class="card span8"><h3>Очередь задач</h3><div id="tasks" class="list"></div></section></div>
+<div id="view-approvals" class="view hidden grid"><section class="card span12"><h3>Запросы на одобрение</h3><p class="muted">Решение записывается в журнал. Одобрение само по себе не запускает внешнее действие.</p><div id="approvals" class="list"></div></section></div>
+<div id="view-memory" class="view hidden grid"><section class="card span4"><h3>Добавить в память</h3><div class="field"><label>Заголовок</label><input id="memoryTitle" maxlength="180"></div><div class="field"><label>Тип</label><select id="memoryType"><option value="note">Заметка</option><option value="decision">Решение</option><option value="fact">Факт</option><option value="lesson">Урок</option><option value="project_context">Контекст проекта</option><option value="preference">Предпочтение</option></select></div><div class="field"><label>Содержание</label><textarea id="memoryContent" maxlength="12000"></textarea></div><button id="saveMemory">Сохранить</button><p id="memoryStatus" class="status"></p></section><section class="card span8"><h3>Долговременная память</h3><div id="memory" class="list"></div></section></div>
+<div id="view-security" class="view hidden grid"><section class="card span6"><h3>Защитные ограничения</h3><div class="list"><div class="item">Анонимный доступ к таблицам <strong class="gold">Закрыт</strong></div><div class="item">RLS на 11 таблицах <strong class="gold">Включён</strong></div><div class="item">Аварийная остановка <strong class="gold">Включена</strong></div><div class="item">Платные расходы <strong class="gold">Лимит $0</strong></div><div class="item">Внешние сообщения и публикации <strong class="gold">Требуют одобрения</strong></div></div></section><section class="card span6"><h3>Текущие ограничения</h3><p class="muted">Локальный Qwen не подключён. Исполнение агентов, автопубликация, отправка сообщений, платежи и изменение бюджета отключены. Резервное копирование требует отдельной проверки в панели Supabase.</p><button id="enableStop" class="danger">Включить аварийную остановку</button><p id="securityStatus" class="status"></p></section></div>
+</main><div class="foot">NEXUS EVOLUTION AI · Контроль владельца · Автоматические внешние действия отключены</div>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
+const $=id=>document.getElementById(id);let client=null,mode="login",overview=null,config={};
+function say(id,msg){$(id).textContent=msg}
+function cfg(){return {url:$("projectUrl").value.trim().replace(/\/$/,""),key:$("publicKey").value.trim()}}
+function apiBase(){return config.url+"/functions/v1/nexus-api"}
+async function api(path,body){const {data}=await client.auth.getSession();const token=data.session?.access_token;if(!token)throw new Error("Сессия истекла. Войди снова.");const r=await fetch(apiBase()+path,{method:body===undefined?"GET":"POST",headers:{"apikey":config.key,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||("HTTP "+r.status));return j}
+function showApp(){ $("auth").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("connection").textContent="Подключено";$("connection").className="pill ok"}
+function item(title,sub,badge=""){return '<div class="item"><div class="row between"><strong>'+esc(title)+'</strong>'+(badge?'<span class="pill">'+esc(badge)+'</span>':"")+'</div><small>'+esc(sub||"")+'</small></div>'}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(d){overview=d;$("statAgents").textContent=d.agents.length;$("statTasks").textContent=d.tasks.length;$("statApprovals").textContent=d.approvals.filter(x=>x.status==="pending").length;$("statMemory").textContent=d.memory.length;
+$("runtime").textContent=d.runtime.note+" Аварийная остановка: "+(d.settings?.emergency_stop?"включена":"неизвестно")+". Бюджет: "+(d.settings?.monthly_budget_limit??0)+" "+(d.settings?.budget_currency??"USD")+".";
+$("agents").innerHTML=d.agents.map(a=>item(a.name,a.specialty+" · "+a.autonomy_level,a.status)).join("")||item("Агенты не инициализированы","Нажми обновить после входа");
+$("tasks").innerHTML=d.tasks.map(t=>item(t.title,t.task_type+" · "+t.risk_level,t.status)).join("")||item("Пока нет задач","Создай первую задачу");
+$("recentTasks").innerHTML=d.tasks.slice(0,5).map(t=>item(t.title,t.created_at,t.status)).join("")||item("Нет событий","Очередь пуста");
+$("events").innerHTML=d.audit_events.slice(0,8).map(e=>item(e.event_type,e.created_at,e.outcome)).join("")||item("Журнал пуст","События появятся после действий");
+$("memory").innerHTML=d.memory.map(m=>item(m.title||m.memory_type,m.content,m.memory_type)).join("")||item("Память пока пустая","Добавь первую запись");
+$("approvals").innerHTML=d.approvals.map(a=>'<div class="item"><div class="row between"><strong>'+esc(a.summary)+'</strong><span class="pill">'+esc(a.status)+'</span></div><small>'+esc(a.action_type)+' · риск: '+esc(a.risk_level)+'</small>'+(a.status==="pending"?'<div class="row" style="margin-top:9px"><button data-approve="'+esc(a.id)+'">Одобрить</button><button class="danger" data-reject="'+esc(a.id)+'">Отклонить</button></div>':"")+'</div>').join("")||item("Нет запросов","Новые разрешения появятся здесь")}
+async function refresh(){try{const d=await api("/overview");render(d)}catch(e){say("authStatus",e.message)}}
+$("saveConfig").onclick=()=>{config=cfg();if(!config.url.startsWith("https://")||!config.key){say("authStatus","Проверь URL и публичный ключ.");return}localStorage.setItem("nexus_cfg",JSON.stringify(config));client=createClient(config.url,config.key);say("authStatus","Проект подключён. Теперь войди или зарегистрируйся.");};
+$("forgetConfig").onclick=()=>{localStorage.removeItem("nexus_cfg");$("projectUrl").value="";$("publicKey").value="";config={};client=null;say("authStatus","Настройки подключения очищены.")};
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("authAction").textContent=mode==="login"?"Войти":"Создать аккаунт"});
+$("authAction").onclick=async()=>{try{if(!client){config=cfg();if(!config.url||!config.key)throw new Error("Сначала укажи URL и публичный ключ проекта.");client=createClient(config.url,config.key)}const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<8)throw new Error("Укажи email и пароль не короче 8 символов.");say("authStatus","Выполняется…");const res=mode==="login"?await client.auth.signInWithPassword({email,password}):await client.auth.signUp({email,password});if(res.error)throw res.error;if(mode==="signup"&&!res.data.session){say("authStatus","Аккаунт создан. Подтверди email по письму, затем войди.");return}await api("/bootstrap",{});showApp();await refresh()}catch(e){say("authStatus",e.message)}};
+$("logout").onclick=async()=>{await client?.auth.signOut();$("app").classList.add("hidden");$("auth").classList.remove("hidden");$("logout").classList.add("hidden");$("connection").textContent="Не подключено";$("connection").className="pill warn"};
+$("refresh").onclick=refresh;
+$("createTask").onclick=async()=>{try{const d=await api("/tasks",{title:$("taskTitle").value,description:$("taskDescription").value,risk_level:$("taskRisk").value});say("taskStatus",d.note);$("taskTitle").value="";$("taskDescription").value="";await refresh()}catch(e){say("taskStatus",e.message)}};
+$("saveMemory").onclick=async()=>{try{await api("/memory",{title:$("memoryTitle").value,memory_type:$("memoryType").value,content:$("memoryContent").value});say("memoryStatus","Запись сохранена.");$("memoryTitle").value="";$("memoryContent").value="";await refresh()}catch(e){say("memoryStatus",e.message)}};
+$("approvals").onclick=async e=>{const b=e.target.closest("[data-approve],[data-reject]");if(!b)return;try{await api("/approvals/"+(b.dataset.approve||b.dataset.reject),{decision:b.dataset.approve?"approved":"rejected"});await refresh()}catch(err){alert(err.message)}};
+$("enableStop").onclick=async()=>{try{await api("/emergency-stop",{enabled:true});say("securityStatus","Аварийная остановка включена.");await refresh()}catch(e){say("securityStatus",e.message)}};
+document.querySelectorAll("#nav [data-view]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav [data-view]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$("view-"+b.dataset.view).classList.remove("hidden")});
+try{const saved=JSON.parse(localStorage.getItem("nexus_cfg")||"null");if(saved){config=saved;$("projectUrl").value=saved.url;$("publicKey").value=saved.key;client=createClient(saved.url,saved.key);client.auth.getSession().then(async({data})=>{if(data.session){try{await api("/bootstrap",{});showApp();await refresh()}catch(e){say("authStatus",e.message)}}})}}catch{}
+</script>
+</body></html>
