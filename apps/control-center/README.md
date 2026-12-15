@@ -8,11 +8,11 @@ A GitHub Actions workflow is included at `.github/workflows/pages.yml`. Enable G
 
 ## First connection
 
-1. Open the published page.
-2. In Supabase Dashboard → Project Settings → API Keys, copy the Project URL and a **publishable** key (or legacy anon key). Never use a secret/service-role key in the browser.
-3. Paste both values into the connection form.
-4. Register with an email and password, confirm the email if required, then sign in.
-5. The first successful login calls the authenticated `nexus-api/bootstrap` route to initialize owner-scoped settings, five safe-only agent records, and the NEXUS project record.
+1. Open the published page. The Supabase Project URL and publishable key are prefilled for this project.
+2. Register with an email and password, confirm the email if required, then sign in.
+3. The first successful login calls the authenticated `nexus-api/bootstrap` route to initialize owner-scoped settings, five safe-only agent records, and the NEXUS project record.
+
+The prefilled key is a Supabase **publishable** key, intended for browser clients. A secret/service-role key must never be used in the browser.
 
 The app stores the project URL and publishable key in browser local storage. The password is not stored by the app; the Supabase client manages the session.
 

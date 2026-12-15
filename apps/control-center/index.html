@@ -52,7 +52,7 @@ input,textarea{width:100%;background:#081728;border:1px solid var(--line);color:
 </div>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
-const $=id=>document.getElementById(id);let client=null,mode="login",overview=null,config={};
+const $=id=>document.getElementById(id);let client=null,mode="login",overview=null,config={url:"https://hdneybvugeibwemozxzn.supabase.co",key:"sb_publishable_9m6rNGXgOQTht_E4c9fETw_JT8IRmoF"};
 function say(id,msg){$(id).textContent=msg}
 function cfg(){return {url:$("projectUrl").value.trim().replace(/\/$/,""),key:$("publicKey").value.trim()}}
 function apiBase(){return config.url+"/functions/v1/nexus-api"}
@@ -80,6 +80,6 @@ $("saveMemory").onclick=async()=>{try{await api("/memory",{title:$("memoryTitle"
 $("approvals").onclick=async e=>{const b=e.target.closest("[data-approve],[data-reject]");if(!b)return;try{await api("/approvals/"+(b.dataset.approve||b.dataset.reject),{decision:b.dataset.approve?"approved":"rejected"});await refresh()}catch(err){alert(err.message)}};
 $("enableStop").onclick=async()=>{try{await api("/emergency-stop",{enabled:true});say("securityStatus","Аварийная остановка включена.");await refresh()}catch(e){say("securityStatus",e.message)}};
 document.querySelectorAll("#nav [data-view]").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nav [data-view]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$("view-"+b.dataset.view).classList.remove("hidden")});
-try{const saved=JSON.parse(localStorage.getItem("nexus_cfg")||"null");if(saved){config=saved;$("projectUrl").value=saved.url;$("publicKey").value=saved.key;client=createClient(saved.url,saved.key);client.auth.getSession().then(async({data})=>{if(data.session){try{await api("/bootstrap",{});showApp();await refresh()}catch(e){say("authStatus",e.message)}}})}}catch{}
+try{const saved=JSON.parse(localStorage.getItem("nexus_cfg")||"null");if(saved)config=saved;$("projectUrl").value=config.url;$("publicKey").value=config.key;client=createClient(config.url,config.key);client.auth.getSession().then(async({data})=>{if(data.session){try{await api("/bootstrap",{});showApp();await refresh()}catch(e){say("authStatus",e.message)}}})}catch{}
 </script>
 </body></html>
