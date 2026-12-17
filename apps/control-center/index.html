@@ -34,7 +34,7 @@ input,textarea{width:100%;background:#081728;border:1px solid var(--line);color:
 
 <main id="app" class="hidden">
 <div class="tabs" id="nav">
-<button class="tab active" data-view="overview">Обзор</button><button class="tab" data-view="agents">Агенты</button><button class="tab" data-view="tasks">Задачи</button><button class="tab" data-view="approvals">Одобрения</button><button class="tab" data-view="memory">Память</button><button class="tab" data-view="security">Безопасность</button>
+<button class="tab active" data-view="overview">Обзор</button><button class="tab" data-view="agents">Агенты</button><button class="tab" data-view="tasks">Задачи</button><button class="tab" data-view="approvals">Одобрения</button><button class="tab" data-view="memory">Память</button><button class="tab" data-view="security">Безопасность</button><button class="tab" data-view="platform">Система</button>
 </div>
 <div id="view-overview" class="view grid">
 <section class="card span12"><div class="hero"><div><h2>Центр управления</h2><div class="muted">Контроль состояния, задач и разрешений системы.</div></div><span class="pill warn">Режим: только с одобрением</span></div>
@@ -47,6 +47,17 @@ input,textarea{width:100%;background:#081728;border:1px solid var(--line);color:
 <div id="view-tasks" class="view hidden grid"><section class="card span4"><h3>Новая задача</h3><div class="field"><label>Название</label><input id="taskTitle" maxlength="180" placeholder="Например: исследовать рынок"></div><div class="field"><label>Описание</label><textarea id="taskDescription" maxlength="5000" placeholder="Что требуется сделать?"></textarea></div><div class="field"><label>Уровень риска</label><select id="taskRisk"><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option><option value="critical">Критический</option></select></div><button id="createTask">Сохранить задачу</button><p class="status" id="taskStatus"></p></section><section class="card span8"><h3>Очередь задач</h3><div id="tasks" class="list"></div></section></div>
 <div id="view-approvals" class="view hidden grid"><section class="card span12"><h3>Запросы на одобрение</h3><p class="muted">Решение записывается в журнал. Одобрение само по себе не запускает внешнее действие.</p><div id="approvals" class="list"></div></section></div>
 <div id="view-memory" class="view hidden grid"><section class="card span4"><h3>Добавить в память</h3><div class="field"><label>Заголовок</label><input id="memoryTitle" maxlength="180"></div><div class="field"><label>Тип</label><select id="memoryType"><option value="note">Заметка</option><option value="decision">Решение</option><option value="fact">Факт</option><option value="lesson">Урок</option><option value="project_context">Контекст проекта</option><option value="preference">Предпочтение</option></select></div><div class="field"><label>Содержание</label><textarea id="memoryContent" maxlength="12000"></textarea></div><button id="saveMemory">Сохранить</button><p id="memoryStatus" class="status"></p></section><section class="card span8"><h3>Долговременная память</h3><div id="memory" class="list"></div></section></div>
+<div id="view-platform" class="view hidden grid">
+<section class="card span6"><h3>Реестр моделей</h3><p class="muted">Подключённые модели и режимы размещения. Платные вызовы выключены.</p><div id="platformModels" class="list"></div></section>
+<section class="card span6"><h3>Журнал запусков</h3><div id="platformRuns" class="list"></div></section>
+<section class="card span6"><h3>Эволюция</h3><h3 class="gold">Предложения</h3><div id="platformProposals" class="list"></div><h3 style="margin-top:14px">Эксперименты</h3><div id="platformExperiments" class="list"></div></section>
+<section class="card span6"><h3>Разрешения инструментов</h3><div id="platformPermissions" class="list"></div></section>
+<section class="card span6"><h3>Бюджет и расходы</h3><div id="platformBudget" class="list"></div></section>
+<section class="card span6"><h3>База знаний и тесты</h3><div id="platformKnowledge" class="list"></div><div id="platformEval" class="list" style="margin-top:10px"></div></section>
+<section class="card span6"><h3>Инциденты</h3><div id="platformIncidents" class="list"></div></section>
+<section class="card span6"><h3>Резервные копии</h3><p class="muted">Здесь показываются только реально зарегистрированные записи. Пустой список не означает, что копия существует.</p><div id="platformBackups" class="list"></div></section>
+<section class="card span12"><h3>Планировщик</h3><p class="muted">Задания остаются выключенными до отдельного разрешения владельца.</p><div id="platformJobs" class="list"></div><div class="note" style="margin-top:12px">Защитный режим: исполнение выключено · платные вызовы выключены · расписания выключены · разрешения по умолчанию deny.</div></section>
+</div>
 <div id="view-security" class="view hidden grid"><section class="card span6"><h3>Защитные ограничения</h3><div class="list"><div class="item">Анонимный доступ к таблицам <strong class="gold">Закрыт</strong></div><div class="item">RLS на 11 таблицах <strong class="gold">Включён</strong></div><div class="item">Аварийная остановка <strong class="gold">Включена</strong></div><div class="item">Платные расходы <strong class="gold">Лимит $0</strong></div><div class="item">Внешние сообщения и публикации <strong class="gold">Требуют одобрения</strong></div></div></section><section class="card span6"><h3>Текущие ограничения</h3><p class="muted">Локальный Qwen не подключён. Исполнение агентов, автопубликация, отправка сообщений, платежи и изменение бюджета отключены. Резервное копирование требует отдельной проверки в панели Supabase.</p><button id="enableStop" class="danger">Включить аварийную остановку</button><p id="securityStatus" class="status"></p></section></div>
 </main><div class="foot">NEXUS EVOLUTION AI · Контроль владельца · Автоматические внешние действия отключены</div>
 </div>
@@ -68,7 +79,21 @@ $("recentTasks").innerHTML=d.tasks.slice(0,5).map(t=>item(t.title,t.created_at,t
 $("events").innerHTML=d.audit_events.slice(0,8).map(e=>item(e.event_type,e.created_at,e.outcome)).join("")||item("Журнал пуст","События появятся после действий");
 $("memory").innerHTML=d.memory.map(m=>item(m.title||m.memory_type,m.content,m.memory_type)).join("")||item("Память пока пустая","Добавь первую запись");
 $("approvals").innerHTML=d.approvals.map(a=>'<div class="item"><div class="row between"><strong>'+esc(a.summary)+'</strong><span class="pill">'+esc(a.status)+'</span></div><small>'+esc(a.action_type)+' · риск: '+esc(a.risk_level)+'</small>'+(a.status==="pending"?'<div class="row" style="margin-top:9px"><button data-approve="'+esc(a.id)+'">Одобрить</button><button class="danger" data-reject="'+esc(a.id)+'">Отклонить</button></div>':"")+'</div>').join("")||item("Нет запросов","Новые разрешения появятся здесь")}
-async function refresh(){try{const d=await api("/overview");render(d)}catch(e){say("authStatus",e.message)}}
+function renderPlatform(p){
+const show=(id,rows,fn,empty)=>$(id).innerHTML=rows.length?rows.map(fn).join(""):item(empty,"Пока нет записей");
+show("platformModels",p.models,x=>item(x.model_name,x.provider+" · "+x.deployment_mode+" · "+x.privacy_class,x.status),"Модели не зарегистрированы");
+show("platformRuns",p.runs,x=>item(x.model||"Запуск агента",(x.provider||"без провайдера")+" · токены "+(x.token_input??0)+"/"+(x.token_output??0)+" · $"+(x.estimated_cost_usd??0),x.status),"Запусков ещё не было");
+show("platformProposals",p.proposals,x=>item(x.title,x.rationale,x.status+" · риск "+x.risk_level),"Предложений пока нет");
+show("platformExperiments",p.experiments,x=>item(x.candidate_version||"Эксперимент","База: "+(x.baseline_version||"—"),x.status),"Эксперименты не запускались");
+show("platformPermissions",p.permissions,x=>item(x.tool_name,"Области: "+JSON.stringify(x.allowed_scopes||[]),x.permission_level),"Разрешения не выданы");
+show("platformBudget",p.budget,x=>item(x.category,(x.provider||"—")+" · "+x.occurred_at,"$"+x.amount_usd+" · "+x.status),"Операций в бюджете нет");
+show("platformKnowledge",p.knowledge_sources,x=>item(x.title||x.source_type,x.source_uri||"Источник без URL",x.trust_level+" · "+x.status),"Источники знаний не добавлены");
+show("platformEval",p.eval_cases,x=>item(x.suite_name+" / "+x.case_name,"Риск: "+x.risk_level,x.enabled?"включён":"выключен"),"Наборы проверок не созданы");
+show("platformIncidents",p.incidents,x=>item(x.title,x.category,x.severity+" · "+x.status),"Инцидентов не зарегистрировано");
+show("platformBackups",p.backups,x=>item(x.backup_type,x.provider+" · "+(x.checksum?"checksum есть":"checksum нет"),x.status+" · restore: "+(x.restore_tested_at?"проверен":"не проверен")),"Нет подтверждённых записей о резервных копиях");
+show("platformJobs",p.scheduled_jobs,x=>item(x.job_name,x.schedule_spec,x.enabled?"Включено":"Выключено · "+x.status),"Запланированных заданий нет");
+}
+async function refresh(){try{const [d,p]=await Promise.all([api("/overview"),api("/platform")]);render(d);renderPlatform(p)}catch(e){say("authStatus",e.message)}}
 $("saveConfig").onclick=()=>{config=cfg();if(!config.url.startsWith("https://")||!config.key){say("authStatus","Проверь URL и публичный ключ.");return}localStorage.setItem("nexus_cfg",JSON.stringify(config));client=createClient(config.url,config.key);say("authStatus","Проект подключён. Теперь войди или зарегистрируйся.");};
 $("forgetConfig").onclick=()=>{localStorage.removeItem("nexus_cfg");$("projectUrl").value="";$("publicKey").value="";config={};client=null;say("authStatus","Настройки подключения очищены.")};
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("authAction").textContent=mode==="login"?"Войти":"Создать аккаунт"});
