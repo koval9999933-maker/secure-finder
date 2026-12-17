@@ -132,6 +132,32 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (req.method === "GET" && path === "/platform") {
+      const [models, runs, proposals, experiments, permissions, budget, sources, evalCases, incidents, backups, jobs] = await Promise.all([
+        db.from("nexus_model_registry").select("id,provider,model_name,deployment_mode,status,capabilities,privacy_class,cost_per_1k_input,cost_per_1k_output,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+        db.from("nexus_agent_runs").select("id,agent_id,task_id,status,provider,model,token_input,token_output,estimated_cost_usd,safety_decision,error_code,started_at,completed_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+        db.from("nexus_evolution_proposals").select("id,title,rationale,risk_level,status,validation_result,reviewed_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+        db.from("nexus_evolution_experiments").select("id,proposal_id,baseline_version,candidate_version,status,results,started_at,completed_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+        db.from("nexus_tool_permissions").select("id,tool_name,permission_level,allowed_scopes,expires_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(100),
+        db.from("nexus_budget_ledger").select("id,category,provider,amount_usd,status,reference_type,occurred_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(100),
+        db.from("nexus_knowledge_sources").select("id,source_type,title,source_uri,trust_level,status,last_checked_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(100),
+        db.from("nexus_eval_cases").select("id,suite_name,case_name,risk_level,enabled,created_at,updated_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(100),
+        db.from("nexus_incidents").select("id,severity,category,title,status,detected_at,resolved_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+        db.from("nexus_backup_records").select("id,backup_type,provider,status,size_bytes,checksum,verified_at,restore_tested_at,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+        db.from("nexus_scheduled_jobs").select("id,job_name,schedule_spec,enabled,requires_approval,last_run_at,next_run_at,status,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(50),
+      ]);
+      const results = [models, runs, proposals, experiments, permissions, budget, sources, evalCases, incidents, backups, jobs];
+      for (const item of results) if (item.error) throw item.error;
+      return reply(200, {
+        models: models.data ?? [], runs: runs.data ?? [], proposals: proposals.data ?? [],
+        experiments: experiments.data ?? [], permissions: permissions.data ?? [],
+        budget: budget.data ?? [], knowledge_sources: sources.data ?? [],
+        eval_cases: evalCases.data ?? [], incidents: incidents.data ?? [],
+        backups: backups.data ?? [], scheduled_jobs: jobs.data ?? [],
+        safety: { execution_enabled: false, paid_usage_enabled: false, scheduled_jobs_enabled: false, default_permission: "deny" },
+      });
+    }
+
     if (req.method === "POST" && path === "/tasks") {
       const body = await req.json();
       const title = typeof body.title === "string" ? body.title.trim().slice(0, 180) : "";
