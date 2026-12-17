@@ -25,8 +25,8 @@
 9. Incident and failed-run evidence must be retained for review.
 
 ## Current boundary
-The database structures and owner RLS policies have been deployed and verified. The Edge Function and Control Center do not yet expose all these features. The schema was applied directly through SQL, not through a committed/recorded Supabase migration. The repository docs describe the target design; reconcile remote migration history before adopting automated schema deployments.
+The database structures and owner RLS policies have been deployed and verified. The `nexus-api` Edge Function now exposes an authenticated, owner-scoped read-only `GET /platform` endpoint for the operational layers, and the Control Center includes a System view for those records. The function remains deployed with `verify_jwt=true`; requests use the caller's bearer token and publishable key, with RLS enforced by the user-scoped Supabase client. The schema was applied directly through SQL, not through a committed/recorded Supabase migration. Reconcile remote migration history before adopting automated schema deployments.
 
-Still pending: owner signup/API end-to-end test; local Qwen runtime; API/UI wiring for the new layers; regression and prompt-injection tests; verified backup and restore drill; GitHub Pages deployment; local hardware/OS check.
+Still pending: owner signup/API end-to-end test; local Qwen runtime; regression and prompt-injection tests; verified backup and restore drill; GitHub Pages deployment; local hardware/OS check. The new platform endpoint is deployed but has not yet been tested with the owner's authenticated account.
 
 No model-weight training is implemented. The current evolution design supports controlled proposal, isolated evaluation and human-approved release only.
