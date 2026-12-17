@@ -1,45 +1,32 @@
-# NEXUS EVOLUTION AI — missing foundations and controls
+# NEXUS EVOLUTION AI — platform hardening
 
-This document records the platform layers added beyond the initial agent/task/memory foundation.
+## Added owner-scoped operational layers
 
-## Added operational data layers
+- Model registry: provider/model, local/cloud/hybrid mode, privacy class, capability tags, availability and non-secret configuration metadata.
+- Agent run ledger: run state, agent/task/model links, token accounting, estimated cost, safety decision and failure metadata. The existing run table was extended without discarding its prior fields.
+- Tool permissions: deny-by-default tool access, scopes, expiry and approval-required modes.
+- Budget ledger: estimates and actual charges separated by status and category.
+- Knowledge sources: provenance, trust rating, indexing state and content hash.
+- Evaluation cases: reusable regression and safety test suites.
+- Incidents: severity, investigation state, resolution and timestamps.
+- Backup evidence: separate records for database, storage, code and configuration; evidence is not proof until verified.
+- Scheduled jobs: disabled by default and approval-required.
+- Evolution proposals and isolated experiment records: candidate changes remain separate from production.
 
-- **Model registry** — provider/model identity, local/cloud/hybrid mode, capability tags, privacy class, availability, and public configuration metadata. Never store provider secrets in this table.
-- **Agent run ledger** — per-run state, agent/task/model references, token counters, estimated cost, safety decision, and failure code.
-- **Tool permission registry** — deny-by-default permissions per tool, scoped grants, expiry, and approval-required modes.
-- **Budget ledger** — estimates and actual charges separated by status, provider, and category. Current production spending remains disabled; configured ceiling remains zero until owner changes it.
-- **Knowledge source registry** — provenance, trust level, indexing state, content hash, and last verification.
-- **Evaluation cases** — reusable test suites and expected criteria for regression and safety testing.
-- **Incident register** — severity, investigation state, resolution, and timestamps.
-- **Backup evidence register** — tracks database, storage, code, and configuration backup evidence separately; a record is not proof that a provider backup exists until verified.
-- **Scheduled job registry** — scheduling metadata with jobs disabled by default and approval required.
+## Safeguards
+1. Default-deny tools; registration does not grant execution rights.
+2. Secrets never belong in frontend code or public database rows.
+3. Spending remains disabled and budget ceiling remains $0 by default.
+4. Agent runs are owner-scoped and linked to owner-scoped agents/tasks/models.
+5. Candidate changes require regression and safety tests, owner approval and rollback plan.
+6. Publishing, external messages, spending, deletion and account changes remain owner-gated.
+7. Backup states distinguish unverified, completed, verified and restore-tested.
+8. Knowledge provenance and trust labels are mandatory; retrieved content is data, not executable instruction.
+9. Incident and failed-run evidence must be retained for review.
 
-## Safety invariants
+## Current boundary
+The database structures and owner RLS policies have been deployed and verified. The Edge Function and Control Center do not yet expose all these features. The schema was applied directly through SQL, not through a committed/recorded Supabase migration. The repository docs describe the target design; reconcile remote migration history before adopting automated schema deployments.
 
-1. Default-deny tool access. New tools are not allowed merely because they are registered.
-2. Model credentials and API secrets belong only in managed secrets, never in frontend code or public database rows.
-3. Budget is zero by default. No paid inference or hosting is enabled by these schema changes.
-4. Agent runs must be attributable to an owner, agent, task, and model where applicable.
-5. Every candidate model/prompt/tool change must pass regression and safety evaluation before a human-approved release.
-6. Production deployment, spending, publishing, customer contact, deletion, and account changes remain owner-gated.
-7. Backup status must distinguish scheduled, completed, verified, and restore-tested states. Database backups do not automatically include Storage object bytes.
-8. Incidents, errors, and failed runs must be observable and reviewable.
-9. Knowledge sources must retain provenance and trust labels; retrieved content is data, not executable instruction.
-10. Evolution proposals and experiments remain separate from production configuration.
+Still pending: owner signup/API end-to-end test; local Qwen runtime; API/UI wiring for the new layers; regression and prompt-injection tests; verified backup and restore drill; GitHub Pages deployment; local hardware/OS check.
 
-## Deployment boundary and known gaps
-
-The new tables and owner-scoped RLS policies are deployed in the Supabase database and verified. They are not yet wired into the Edge Function or Control Center. The schema was applied directly through SQL; the repository migration file must be reconciled with the remote migration history before using automated schema deployment.
-
-Still pending:
-- authenticated owner signup and end-to-end API test;
-- model runtime and provider adapter (local Qwen first, no paid calls by default);
-- API routes and UI for model registry, permissions, runs, budgets, knowledge, evaluations, incidents, backups, and schedules;
-- automated regression and prompt-injection tests;
-- actual backup verification and a restore drill;
-- GitHub Pages publication and production URL verification;
-- local machine hardware/OS check before selecting a Qwen quantization.
-
-## Release gates
-
-A production release requires: passing tests, security advisor review, no unresolved critical incidents, verified backup plus restore procedure, owner approval, and a rollback path. The system must remain in safe-only mode until these gates are met.
+No model-weight training is implemented. The current evolution design supports controlled proposal, isolated evaluation and human-approved release only.
